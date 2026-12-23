@@ -1,0 +1,866 @@
+{
+  "schema": "eventforge.mapping/1",
+  "note": "Clean-room LHFX v1.1 UE pilot for Metro Awakening VR (Steam appid 2669410, Unreal Engine 5). Derived by observing behaviour of the TrueGear Player mod's 62 eff_asset effects (timings, intensity %, front/back and hand motor zones; analysis/2669410.md) mapped onto event ids the UE4SS Lua mod emits (UE.* contract, see make_mapping.py). No TrueGear code, script, binary or asset copied. Rules use the EventForge LHFX subset evaluated by LhUe4ssBridge (same Mapping.cs/NativeMapping.cs as the Unity LhNative mods). Event hooks (UFunction names) are chosen from the game's own UE reflection dump and are not part of this file.",
+  "rules": [
+    {
+      "on": "UE.Damage",
+      "when": "dir >= 0.5",
+      "cooldown_ms": 80,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroDamageDirectional",
+          "name": "Damage from a direction",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "CRITICAL_IMPACT",
+          "tags": [
+            "damage",
+            "directional"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.45,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "clamp(0.35 + 0.65 * amount, 0.3, 1)"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 10,
+              "decay_ms": 200,
+              "sustain_level": 0.2,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "both",
+              "gain": "1",
+              "position": "ux,0.2,uz"
+            }
+          }
+        ]
+      },
+      "mutex": "damage",
+      "mutex_ms": 120
+    },
+    {
+      "on": "UE.Damage",
+      "when": "dir < 0.5",
+      "cooldown_ms": 80,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroDamageNoDirection",
+          "name": "Damage no direction",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "CRITICAL_IMPACT",
+          "tags": [
+            "damage"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.6,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "clamp(0.35 + 0.65 * amount, 0.3, 1)"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 10,
+              "decay_ms": 200,
+              "sustain_level": 0.2,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "both",
+              "gain": "1"
+            }
+          }
+        ]
+      },
+      "mutex": "damage",
+      "mutex_ms": 120
+    },
+    {
+      "on": "UE.Death",
+      "when": "",
+      "cooldown_ms": 1500,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroPlayerDeath",
+          "name": "Player death",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "PLAYER_VITALS",
+          "tags": [
+            "death"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.9,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "clamp(0.4 + 0.4 * amount, 0.4, 0.8)"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 20,
+              "decay_ms": 700,
+              "sustain_level": 0.25,
+              "release_ms": 100
+            },
+            "parameters": {
+              "fill": "both",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Heal",
+      "when": "",
+      "cooldown_ms": 400,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroHealing",
+          "name": "Healing",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "PLAYER_VITALS",
+          "tags": [
+            "heal",
+            "vitals"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.5,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "clamp(0.2 + 0.3 * amount, 0.15, 0.5)"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 30,
+              "decay_ms": 400,
+              "sustain_level": 0.4,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "both",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.HeartBeat",
+      "when": "",
+      "cooldown_ms": 400,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroHeartBeat",
+          "name": "Heartbeat",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "PLAYER_VITALS",
+          "tags": [
+            "vitals"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.35,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "0.30"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 20,
+              "decay_ms": 100,
+              "sustain_level": 0.2,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Land",
+      "when": "hardness < 0.75",
+      "cooldown_ms": 250,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroLanding",
+          "name": "Landing",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "ENVIRONMENT",
+          "tags": [
+            "movement",
+            "landing"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.6,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "clamp(0.15 + 0.4 * hardness, 0.1, 0.6)"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 5,
+              "decay_ms": 140,
+              "sustain_level": 0.15,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "both",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Land",
+      "when": "hardness >= 0.75",
+      "cooldown_ms": 400,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroLandingDamage",
+          "name": "Heavy landing",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "CRITICAL_IMPACT",
+          "tags": [
+            "damage",
+            "landing"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.8,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "0.95"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 5,
+              "decay_ms": 600,
+              "sustain_level": 0.35,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "both",
+              "gain": "1"
+            }
+          }
+        ]
+      },
+      "mutex": "damage",
+      "mutex_ms": 120
+    },
+    {
+      "on": "UE.Darkness",
+      "when": "",
+      "cooldown_ms": 400,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroDarknessAttack",
+          "name": "Darkness attack",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "CRITICAL_IMPACT",
+          "tags": [
+            "darkness",
+            "damage"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.75,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "1.0"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 10,
+              "decay_ms": 200,
+              "sustain_level": 0.25,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "both",
+              "gain": "1"
+            }
+          }
+        ]
+      },
+      "mutex": "damage",
+      "mutex_ms": 120
+    },
+    {
+      "on": "UE.Explosion",
+      "when": "",
+      "cooldown_ms": 300,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroExplosion",
+          "name": "Explosion",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "CRITICAL_IMPACT",
+          "tags": [
+            "explosion"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.9,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "1.0"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 5,
+              "decay_ms": 300,
+              "sustain_level": 0.3,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "both",
+              "gain": "1"
+            }
+          }
+        ]
+      },
+      "mutex": "damage",
+      "mutex_ms": 120
+    },
+    {
+      "on": "UE.Shot",
+      "when": "side <= 0",
+      "cooldown_ms": 40,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroShotLeft",
+          "name": "Left hand shot",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "WEAPON_RECOIL",
+          "tags": [
+            "weapon",
+            "fire"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.15,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "clamp(0.3 + 0.45 * power, 0.25, 0.8)"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "HandLeft",
+            "envelope": {
+              "attack_ms": 2,
+              "decay_ms": 100,
+              "sustain_level": 0.1,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Shot",
+      "when": "side > 0",
+      "cooldown_ms": 40,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroShotRight",
+          "name": "Right hand shot",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "WEAPON_RECOIL",
+          "tags": [
+            "weapon",
+            "fire"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.15,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "clamp(0.3 + 0.45 * power, 0.25, 0.8)"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "HandRight",
+            "envelope": {
+              "attack_ms": 2,
+              "decay_ms": 100,
+              "sustain_level": 0.1,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Grab",
+      "when": "side <= 0",
+      "cooldown_ms": 100,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroGrabLeft",
+          "name": "Left hand grab",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "UI_FEEDBACK",
+          "tags": [
+            "interaction",
+            "grab"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.2,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "0.40"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "HandLeft",
+            "envelope": {
+              "attack_ms": 5,
+              "decay_ms": 200,
+              "sustain_level": 0.1,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Grab",
+      "when": "side > 0",
+      "cooldown_ms": 100,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroGrabRight",
+          "name": "Right hand grab",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "UI_FEEDBACK",
+          "tags": [
+            "interaction",
+            "grab"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.2,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "0.40"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "HandRight",
+            "envelope": {
+              "attack_ms": 5,
+              "decay_ms": 200,
+              "sustain_level": 0.1,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Interact",
+      "when": "side <= 0",
+      "cooldown_ms": 120,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroInteractLeft",
+          "name": "Left hand interact",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "UI_FEEDBACK",
+          "tags": [
+            "interaction"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.2,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "0.30"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "HandLeft",
+            "envelope": {
+              "attack_ms": 5,
+              "decay_ms": 100,
+              "sustain_level": 0.1,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Interact",
+      "when": "side > 0",
+      "cooldown_ms": 120,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroInteractRight",
+          "name": "Right hand interact",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "UI_FEEDBACK",
+          "tags": [
+            "interaction"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.2,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "0.30"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "HandRight",
+            "envelope": {
+              "attack_ms": 5,
+              "decay_ms": 100,
+              "sustain_level": 0.1,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Slot",
+      "when": "front >= 0.5",
+      "cooldown_ms": 150,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroSlotItemFront",
+          "name": "Item moved to slot (front)",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "UI_FEEDBACK",
+          "tags": [
+            "inventory"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.4,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "0.40"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 10,
+              "decay_ms": 250,
+              "sustain_level": 0.15,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Slot",
+      "when": "front < 0.5",
+      "cooldown_ms": 150,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroSlotItemBack",
+          "name": "Item moved to slot (back)",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "UI_FEEDBACK",
+          "tags": [
+            "inventory"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.4,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "0.45"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "Torso",
+            "envelope": {
+              "attack_ms": 10,
+              "decay_ms": 300,
+              "sustain_level": 0.15,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "back",
+              "gain": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "on": "UE.Impact",
+      "when": "side <= 0",
+      "cooldown_ms": 60,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroImpactLeft",
+          "name": "Left hand impact",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "CRITICAL_IMPACT",
+          "tags": [
+            "impact"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.2,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "1.0"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "HandLeft",
+            "envelope": {
+              "attack_ms": 2,
+              "decay_ms": 110,
+              "sustain_level": 0.15,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      },
+      "mutex": "damage",
+      "mutex_ms": 120
+    },
+    {
+      "on": "UE.Impact",
+      "when": "side > 0",
+      "cooldown_ms": 60,
+      "lhfx": {
+        "lhfx_version": "1.1",
+        "metadata": {
+          "id": "MetroImpactRight",
+          "name": "Right hand impact",
+          "author": "eventforge",
+          "version": "0.1.0",
+          "priority": 10,
+          "target_bus": "CRITICAL_IMPACT",
+          "tags": [
+            "impact"
+          ]
+        },
+        "spatial": {
+          "mode": "tcs_global",
+          "spread_radius": 0.2,
+          "attenuation_curve": "linear"
+        },
+        "telemetry_bindings": {
+          "intensity": "1.0"
+        },
+        "layers": [
+          {
+            "id": "body",
+            "modality": "vibro",
+            "zone_hint": "HandRight",
+            "envelope": {
+              "attack_ms": 2,
+              "decay_ms": 110,
+              "sustain_level": 0.15,
+              "release_ms": 0
+            },
+            "parameters": {
+              "fill": "front",
+              "gain": "1"
+            }
+          }
+        ]
+      },
+      "mutex": "damage",
+      "mutex_ms": 120
+    }
+  ]
+}

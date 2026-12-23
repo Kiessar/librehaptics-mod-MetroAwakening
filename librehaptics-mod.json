@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 3,
+  "id": "pc-MetroAwakening",
+  "name": "Metro Awakening",
+  "version": "0.1.0-beta",
+  "author": "Kiessar",
+  "description": "Clean-room LibreHaptics UE4SS haptics for Metro Awakening (Steam appid 2669410, Unreal Engine). LhUE4SS Lua mod + bundled LhUe4ssBridge.exe speaking the LH Native ABI (UDP 127.0.0.1:19800 + SHM). 19 LHFX rules, 19 effect tags; generic engine hooks (TakeDamage/OnLanded/OnStartCrouch) on the first launch, game-specific hooks added from the game's own reflection dump after the discovery run.",
+  "protocols": [
+    "LH Native"
+  ],
+  "categories": [
+    "pcvr"
+  ],
+  "targets": {
+    "pcvr": {
+      "steamAppId": 2669410,
+      "steamFolderName": "MetroAwakening",
+      "executableNames": [
+        "MetroAwakening-Win64-Shipping.exe"
+      ],
+      "protonSupport": "unknown",
+      "installPathHints": [
+        "steamapps/common/MetroAwakening"
+      ],
+      "releaseUrl": "https://github.com/Kiessar/librehaptics-mod-MetroAwakening/releases",
+      "modLoader": "ue4ss",
+      "note": "UE4SS Lua haptics mod LhUE4SS + bundled bin/LhUe4ssBridge.exe (LH Native ABI: 64-byte packets to UDP 127.0.0.1:19800 + Windows SHM ring, SendSetActiveGame(pc-MetroAwakening)). 19 LHFX rules, 19 effect tags. Installs under the game's MetroAwakening/Impact/Binaries/Win64/ue4ss/Mods/LhUE4SS (enabled.txt, no mods.txt edit). Requires UE4SS v4.0.0 in that folder (dwmapi.dll + ue4ss/; NOT bundled - it would overwrite the user's mods.txt); the first launch is a discovery run (generic engine hooks fire, reflection dump written), game-specific hooks follow from the game's own dump.",
+      "detection": {
+        "matchMode": "all",
+        "versionSource": "auto",
+        "rules": [
+          {
+            "type": "file",
+            "path": "MetroAwakening/Impact/Binaries/Win64/ue4ss/Mods/LhUE4SS",
+            "fileName": "enabled.txt"
+          }
+        ]
+      },
+      "install": {
+        "steps": [
+          {
+            "kind": "mod_zip",
+            "fileName": "pc-MetroAwakening-0.1.0-beta.zip",
+            "assetPattern": "pc-MetroAwakening-*.zip",
+            "targetPath": "MetroAwakening/Impact/Binaries/Win64",
+            "writeVersionMarker": false,
+            "downloadUrl": "https://github.com/Kiessar/librehaptics-mod-MetroAwakening/releases/download/v0.1.0-beta/pc-MetroAwakening-0.1.0-beta.zip",
+            "sha256": "58be07508a3abbb9b39b7c8ccf953d848955af15b2ad974b63e59f3767dfd3da",
+            "version": "0.1.0-beta"
+          }
+        ]
+      },
+      "uninstall": {
+        "uninstallApk": false,
+        "removeLocalPack": true,
+        "deleteTrackedFiles": true,
+        "deleteFiles": [
+          {
+            "path": "MetroAwakening/Impact/Binaries/Win64/ue4ss/Mods/LhUE4SS",
+            "fileName": "enabled.txt"
+          }
+        ],
+        "deleteFolders": [
+          "MetroAwakening/Impact/Binaries/Win64/ue4ss/Mods/LhUE4SS"
+        ],
+        "preservePaths": []
+      }
+    }
+  }
+}
